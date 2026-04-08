@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>मराठी दस्तऐवज निर्माता - Pro DTP Version</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Martel:wght@400;700&family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #4a3aff;
+            --secondary-color: #ff6b00;
+            --bg-light: #f0f2f5;
+            --text-gray: #666;
+            --white: #ffffff;
+            --border-color: #dcdfe6;
+            --shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', 'Tiro Devanagari Marathi', serif; }
+        body { background-color: var(--bg-light); color: #333; }
+
+        .navbar {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 12px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .logo { font-size: 20px; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+
+        .preview-btn {
+            background: var(--white);
+            color: var(--primary-color);
+            border: none;
+            padding: 8px 18px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .main-container { display: flex; padding: 30px 50px; gap: 30px; max-width: 1400px; margin: 0 auto; }
+        .sidebar { width: 280px; flex-shrink: 0; }
+
+        .nav-item {
+            padding: 14px 18px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-gray);
+            display: flex;
+            align-items: center; gap: 12px; transition: 0.3s;
+        }
+        .nav-item:hover { background-color: #e0e4ff; }
+        .nav-item.active { background-color: #e8eaff; color: var(--primary-color); font-weight: 600; }
+
+        .content-area { flex-grow: 1; }
+        .card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            margin-bottom: 25px;
+            font-size: 22px;
+            display: flex;
+            align-items: center; gap: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .form-section { display: none; animation: fadeIn 0.3s ease; }
+        .form-section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .input-group { display: flex; gap: 8px; flex-direction: column; }
+        .input-group label { font-size: 13px; font-weight: 600; color: #555; }
+        .full-width { grid-column: 1 / 3; }
+
+        input, textarea {
+            width: 100%; padding: 12px 15px; border: 1px solid var(--border-color);
+            border-radius: 8px; outline: none; font-size: 14px;
+        }
+
+        .party-container { margin-bottom: 35px; padding: 20px; border-radius: 12px; border: 1px solid #e0e6ed; }
+        .buyer-box { background-color: #f0f7ff; border-left: 6px solid var(--primary-color); }
+        .seller-box { background-color: #fffaf0; border-left: 6px solid var(--secondary-color); }
+
+        .add-btn {
+            background: var(--primary-color); color: white; border: none; padding: 8px 18px;
+            border-radius: 6px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px;
+        }
+
+        .party-entry {
+            background: var(--white); padding: 20px; border: 1px solid #dcdfe6;
+            border-radius: 12px; margin-bottom: 15px; position: relative;
+            display: grid; grid-template-columns: repeat(6, 1fr); gap: 15px;
+        }
+
+        .remove-row {
+            position: absolute; top: -10px; right: -10px; background: #ff4d4d;
+            color: white; border: none; width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+        }
+
+        .footer-btns { margin-top: auto; display: flex; justify-content: space-between; padding-top: 40px; }
+        .btn-next { background: var(--primary-color); color: white; border: none; padding: 12px 30px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .btn-back { background: white; border: 1px solid #ccc; padding: 10px 25px; border-radius: 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo"><i class="far fa-file-alt"></i> मराठी दस्तऐवज निर्माता (DTP Tool)</div>
+        <button class="preview-btn" onclick="generateProfessionalDraft()">मसुदा पहा</button>
+    </header>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <div class="nav-item active" data-target="section-basic"><i class="fas fa-file-invoice"></i> मूलभूत माहिती</div>
+            <div class="nav-item" data-target="section-party"><i class="fas fa-users"></i> पक्षकार (Buyers/Sellers)</div>
+            <div class="nav-item" data-target="section-property"><i class="fas fa-home"></i> मिळकत तपशील</div>
+            <div class="nav-item" data-target="section-payment"><i class="fas fa-rupee-sign"></i> व्यवहार व रक्कम</div>
+        </aside>
+
+        <main class="content-area">
+            <div class="card">
+                <div id="section-basic" class="form-section active">
+                    <h2 class="section-title"><i class="fas fa-info-circle"></i> मूलभूत माहिती</h2>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>शासकीय किंमत (Rs.)</label>
+                            <input type="text" id="main_govt_value" value="12,50,000">
+                        </div>
+                        <div class="input-group">
+                            <label>प्रत्यक्ष व्यवहार किंमत (Rs.)</label>
+                            <input type="text" id="main_market_value" value="15,00,000">
+                        </div>
+                        <div class="input-group full-width">
+                            <label>किंमत अक्षरी</label>
+                            <input type="text" id="main_value_words" value="पंधरा लाख रुपये फक्त">
+                        </div>
+                        <div class="input-group">
+                            <label>मौजे (गाव)</label>
+                            <input type="text" id="main_village" value="बजाज नगर">
+                        </div>
+                        <div class="input-group">
+                            <label>झोन नंबर</label>
+                            <input type="text" id="main_zone_no" value="CIDCO/N-2">
+                        </div>
+                        <div class="input-group">
+                            <label>दर प्रती चौ.मी.</label>
+                            <input type="text" id="main_rate_sqm" value="8500">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section-party" class="form-section">
+                    <h2 class="section-title"><i class="fas fa-users"></i> पक्षकार माहिती</h2>
+                    <div class="party-container buyer-box">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                            <h3><i class="fas fa-user-check"></i> लिहून घेणार (Buyers)</h3>
+                            <button class="add-btn" onclick="addNewParty('buyer-list', 'buyer')"><i class="fas fa-plus"></i> जोडा</button>
+                        </div>
+                        <div id="buyer-list"></div>
+                    </div>
+                    <div class="party-container seller-box">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                            <h3><i class="fas fa-user-tag"></i> लिहून देणार (Sellers)</h3>
+                            <button class="add-btn" style="background:var(--secondary-color)" onclick="addNewParty('seller-list', 'seller')"><i class="fas fa-plus"></i> जोडा</button>
+                        </div>
+                        <div id="seller-list"></div>
+                    </div>
+                </div>
+
+                <div id="section-property" class="form-section">
+                    <h2 class="section-title"><i class="fas fa-home"></i> मिळकत तपशील</h2>
+                    <div class="form-grid">
+                        <div class="input-group full-width">
+                            <label>चतु:सीमा तपशील</label>
+                            <textarea id="prop_boundaries" rows="4">पूर्वेस: प्लॉट नं. ४५, पश्चिमेस: ९ मीटर रुंद रस्ता, दक्षिणेस: श्री. कुलकर्णी यांचा बंगला, उत्तरेस: मोकळी जागा.</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section-payment" class="form-section">
+                    <h2 class="section-title"><i class="fas fa-rupee-sign"></i> व्यवहार तपशील</h2>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>बयाणा रक्कम</label>
+                            <input type="text" id="pay_advance_amt" value="2,00,000">
+                        </div>
+                        <div class="input-group">
+                            <label>चेक / RTGS नंबर</label>
+                            <input type="text" id="pay_transaction_no" value="SBI-RTGS-9988776655">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer-btns">
+                    <button class="btn-back" id="prevStep" style="visibility: hidden;">मागे</button>
+                    <button class="btn-next" id="nextStep">पुढील पायरी <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.form-section');
+        const nextBtn = document.getElementById('nextStep');
+        const prevBtn = document.getElementById('prevStep');
+        let currentIdx = 0;
+
+        function showSection(index) {
+            sections.forEach(s => s.classList.remove('active'));
+            navItems.forEach(n => n.classList.remove('active'));
+            sections[index].classList.add('active');
+            navItems[index].classList.add('active');
+            prevBtn.style.visibility = (index === 0) ? 'hidden' : 'visible';
+            nextBtn.innerHTML = (index === sections.length - 1) ? 'मसुदा तयार करा <i class="fas fa-check-circle"></i>' : 'पुढील पायरी <i class="fas fa-arrow-right"></i>';
+            currentIdx = index;
+        }
+
+        navItems.forEach((item, index) => item.addEventListener('click', () => showSection(index)));
+        nextBtn.onclick = () => { if (currentIdx < sections.length - 1) showSection(currentIdx + 1); else generateProfessionalDraft(); };
+        prevBtn.onclick = () => { if (currentIdx > 0) showSection(currentIdx - 1); };
+
+        function addNewParty(containerId, type) {
+            const container = document.getElementById(containerId);
+            const count = container.children.length + 1;
+            const uniqueId = `${type}-row-${count}`;
+            const sample = type === 'buyer' ? 
+                { name: 'राहुल संजय पाटील', age: '32', occ: 'व्यवसाय', addr: 'प्लॉट ५०, औरंगाबाद', aadhar: '1234 5678 9012' } :
+                { name: 'गजानन महादेव शिंदे', age: '55', occ: 'शेती', addr: 'मु. पो. वाळूज, जि. संभाजीनगर', aadhar: '9876 5432 1098' };
+
+            const html = `
+                <div class="party-entry" id="${uniqueId}">
+                    <button class="remove-row" onclick="document.getElementById('${uniqueId}').remove()"><i class="fas fa-times"></i></button>
+                    <div class="input-group" style="grid-column: span 3;"><label>पूर्ण नाव</label><input type="text" class="${type}_name" value="${sample.name}"></div>
+                    <div class="input-group"><label>वय</label><input type="number" class="${type}_age" value="${sample.age}"></div>
+                    <div class="input-group" style="grid-column: span 2;"><label>व्यवसाय</label><input type="text" class="${type}_occ" value="${sample.occ}"></div>
+                    <div class="input-group" style="grid-column: span 3;"><label>पत्ता</label><input type="text" class="${type}_addr" value="${sample.addr}"></div>
+                    <div class="input-group" style="grid-column: span 3;"><label>आधार नंबर</label><input type="text" class="${type}_aadhar" value="${sample.aadhar}"></div>
+                </div>`;
+            container.insertAdjacentHTML('beforeend', html);
+        }
+
+        window.onload = () => { addNewParty('buyer-list', 'buyer'); addNewParty('seller-list', 'seller'); };
+
+        // --- येथे तो सुधारित मसुदा लॉजिक (Serial Number Logic Updated) ---
+        function generateProfessionalDraft() {
+            const getData = (selectorPrefix) => {
+                return Array.from(document.querySelectorAll(`.${selectorPrefix}_name`)).map((el, i) => ({
+                    name: el.value,
+                    age: document.querySelectorAll(`.${selectorPrefix}_age`)[i].value,
+                    occ: document.querySelectorAll(`.${selectorPrefix}_occ`)[i].value,
+                    addr: document.querySelectorAll(`.${selectorPrefix}_addr`)[i].value,
+                    aadhar: document.querySelectorAll(`.${selectorPrefix}_aadhar`)[i].value
+                }));
+            };
+
+            const buyers = getData('buyer');
+            const sellers = getData('seller');
+
+            const printWin = window.open('', '_blank');
+            printWin.document.write(`
+                <html>
+                <head>
+                    <title>खरेदीखत - ड्राफ्ट</title>
+                    <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
+                    <style>
+                        body { font-family: "Tiro Devanagari Marathi", serif; background: #ddd; padding: 20px; }
+                        .paper { width: 210mm; min-height: 297mm; padding: 20mm; margin: auto; background: white; box-shadow: 0 0 10px rgba(0,0,0,0.5); position: relative; font-size: 19px; line-height: 1.8; }
+                        .header-title { text-align: center; text-decoration: underline; font-weight: 700; font-size: 24px; margin-bottom: 30px; }
+                        .content-para { text-align: justify; margin-bottom: 25px; }
+                        .fill-text { font-weight: 600; border-bottom: 1px dotted #000; }
+                        .party-section { display: grid; grid-template-columns: 200px 345px; gap: 10px; margin-bottom: 20px;  justify-content: space-between;}
+                        .footer-info { position: absolute; bottom: 20mm; width: 80%; display: flex; justify-content: space-between; border-top: 2px solid #000; padding-top: 10px; }
+                        @media print { body { background: none; padding: 0; } .paper { box-shadow: none; margin: 0; width: 100%; } .no-print { display: none; } }
+                        .no-print { text-align:center; margin-bottom: 20px; }
+                        .btn-print { padding: 10px 20px; background: #27ae60; color: white; border: none; cursor: pointer; border-radius: 5px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="no-print"><button class="btn-print" onclick="window.print()">प्रिंट करा / PDF सेव्ह करा</button></div>
+                    <div class="paper">
+                        <div class="frame" style="
+                    font-family: popines;
+                    width: 70%;
+                    font-size: 20px;
+                    left: 130px;
+                    position: relative;
+                    line-height: 2.1;
+                ">
+                        <div class="header-title">:: खरेदीखत ::</div>
+                        
+                        <div class="content-para">
+                            &nbsp;&nbsp;&nbsp;&nbsp; शासकीय किंमत रक्कम रुपये <span class="fill-text">${document.getElementById('main_govt_value').value}</span>/- व प्रत्यक्ष व्यवहार किंमत रक्कम रुपये <span class="fill-text">${document.getElementById('main_market_value').value}</span>/- (अक्षरी किंमत रक्कम रुपये <span class="fill-text">${document.getElementById('main_value_words').value}</span> फक्त) मिळकत <b>मौजे</b> - <span class="fill-text">${document.getElementById('main_village').value}</span>, ता.जि. छत्रपती संभाजीनगर, महानगरपालिका हद्दीतील मिळकत पैकी भाग, झोन नंबर - <span class="fill-text">${document.getElementById('main_zone_no').value}</span>, दर प्रति चौ.मीटर - <span class="fill-text">${document.getElementById('main_rate_sqm').value}</span>/-
+                        </div>
+
+                        <div class="party-section">
+                            <div><b>लिहून घेणार</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span>:-</span></div>
+                            <div>
+                                ${buyers.map((b, i) => {
+                                    const prefix = buyers.length > 1 ? `(${i + 1}) ` : "<div class='name'></div>";
+                                    return `${prefix}<span class="fill-text">${b.name}</span></br> वय: ${b.age} वर्षे,  व्यवसाय: ${b.occ},</br> रा. ${b.addr},</br> आधार: ${b.aadhar}<br>`;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <div class="party-section">
+                            <div><b>लिहून देणार</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span>:-</span></div>
+                            <div>
+                                ${sellers.map((s, i) => {
+                                    const prefix = sellers.length > 1 ? `(${i + 1}) ` : "";
+                                    return `${prefix}<span class="fill-text">${s.name}</span><br> वय: ${s.age} वर्षे, व्यवसाय: ${s.occ},<br> रा. ${s.addr}, <br> आधार: ${s.aadhar}<br>`;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <div class="content-para" style="margin-top:30px;">
+                            <b>मिळकतीचा चतु:सीमा तपशील:</b><br>
+                            ${document.getElementById('prop_boundaries').value}
+                        </div>
+</div>
+                        <div class="footer-info">
+                            <div>खरेदीखत</div>
+                            <div>पान क्रमांक (१)</div>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWin.document.close();
+
+        }
+    </script>
+</body>
+</html>
